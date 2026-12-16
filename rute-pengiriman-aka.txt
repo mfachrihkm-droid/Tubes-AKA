@@ -1,143 +1,513 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<title>Rute Pengiriman Terpendek: Iteratif vs Rekursif</title>
-<meta name="claude:search" content="Aplikasi web untuk tugas Analisis Kompleksitas Algoritma. Mencari rute pengiriman terpendek dengan brute force semua permutasi 4 sampai 10 titik memakai algoritma iteratif (Heap) dan rekursif (swap), lalu membandingkan running time dalam tabel dan grafik. Bisa memuat Amazon Delivery Dataset CSV. Mirip traveling salesman problem benchmark.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>
-:root{--bg:#f3f5f2;--surf:#fff;--ink:#14231c;--mut:#5b6b63;--line:#d3dbd5;--it:#0a7d5a;--rc:#c2410c;--acc:#14231c;--accink:#fff;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1713;--surf:#17211b;--ink:#e6efe9;--mut:#9aaba1;--line:#2b3a31;--it:#3ddc9d;--rc:#ff9a5c;--acc:#e6efe9;--accink:#0f1713}}
-:root[data-theme="dark"]{--bg:#0f1713;--surf:#17211b;--ink:#e6efe9;--mut:#9aaba1;--line:#2b3a31;--it:#3ddc9d;--rc:#ff9a5c;--acc:#e6efe9;--accink:#0f1713}
-*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
-main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
-h1{font:600 28px/1.2 "IBM Plex Sans",system-ui,sans-serif;margin:0 0 4px}
-p.sub{color:var(--mut);margin:0 0 20px;max-width:70ch}
-.panel{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
-.row{display:flex;flex-wrap:wrap;gap:14px;align-items:end}
-label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
-select,input[type=number],input[type=file]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
-input[type=number]{width:90px}
-button{font:600 14px inherit;font-family:inherit;background:var(--acc);color:var(--accink);border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
-button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
-button:disabled{opacity:.5;cursor:wait}
-:focus-visible{outline:2px solid var(--it);outline-offset:2px}
-.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px;font-variant-numeric:tabular-nums}
-th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
-th{font-weight:600;font-size:13px;color:var(--mut)}
-.it{color:var(--it);font-weight:600}.rc{color:var(--rc);font-weight:600}
-canvas{width:100%;height:340px;display:block}
-.note{font-size:13px;color:var(--mut);margin:8px 0 0}
-#status{font-size:13px;color:var(--mut);margin-top:10px}
-.legend span{margin-right:16px;font-size:13px}
-.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
-code{background:var(--bg);padding:1px 5px;border-radius:4px}
-</style>
+  <meta charset="utf-8">
+  <title>Rute Pengiriman Terpendek: Iteratif vs Rekursif</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <style>
+    :root{
+    --bg:#f3f5f2;
+    --surf:#fff;
+    --ink:#14231c;
+    --mut:#5b6b63;
+    --line:#d3dbd5;
+    --it:#0a7d5a;
+    --rc:#c2410c;
+    --acc:#14231c;
+    --accink:#fff;
+    box-sizing:border-box;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px)
+  }
+
+  @media (prefers-color-scheme:dark) {
+    :root:not([data-theme="light"]) {
+      --bg:#0f1713;
+      --surf:#17211b;
+      --ink:#e6efe9;
+      --mut:#9aaba1;
+      --line:#2b3a31;
+      --it:#3ddc9d;
+      --rc:#ff9a5c;
+      --acc:#e6efe9;
+      --accink:#0f1713;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg:#0f1713;
+    --surf:#17211b;
+    --ink:#e6efe9;
+    --mut:#9aaba1;
+    --line:#2b3a31;
+    --it:#3ddc9d;
+    --rc:#ff9a5c;
+    --acc:#e6efe9;
+    --accink:#0f1713;
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-padding-top:env(safe-area-inset-top,0px)}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;
+  }
+
+  main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+  h1{font:600 28px/1.2 "IBM Plex Sans",system-ui,sans-serif;margin:0 0 4px}
+  p.sub{color:var(--mut);margin:0 0 20px;max-width:70ch}
+  .panel{
+    background:var(--surf);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:16px;margin-bottom:16px;
+  }
+  .row{display:flex;flex-wrap:wrap;gap:14px;align-items:end}
+
+  label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+  select,input[type=number],input[type=file]{
+    font:inherit;
+    color:var(--ink);
+    background:var(--bg);
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:7px 9px;
+  }
+  input[type=number]{width:90px; }
+  button{
+    font:600 14px inherit;
+    font-family:inherit;
+    background:var(--acc);
+    color:var(--accink);
+    border:0;
+    border-radius:6px;
+    padding:9px 16px;
+    cursor:pointer;
+  }
+  button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  button:disabled{opacity:.5;cursor:wait}
+  :focus-visible{outline:2px solid var(--it);outline-offset:2px}
+
+  .tw{overflow-x:auto }
+  table{border-collapse:collapse;width:100%;min-width:560px;font-variant-numeric:tabular-nums}
+  th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  th{font-weight:600;font-size:13px;color:var(--mut)}
+  .it{color:var(--it);font-weight:600}.rc{color:var(--rc);font-weight:600}
+  canvas{width:100%;height:340px;display:block}
+  .note{font-size:13px;color:var(--mut);margin:8px 0 0}
+  #status{font-size:13px;color:var(--mut);margin-top:10px}
+  .legend span{margin-right:16px;font-size:13px}
+  .legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+  code{background:var(--bg);padding:1px 5px;border-radius:4px}
+  </style>
 </head>
 <body>
-<main>
-<h1>Rute pengiriman terpendek dengan brute force</h1>
-<p class="sub">Mencoba semua urutan kunjungan dari depot ke 4–10 titik tujuan, lalu kembali ke depot. Bandingkan waktu eksekusi algoritma iteratif (Heap) dan rekursif (swap backtracking).</p>
+  <main>
+    <h1>Rute pengiriman terpendek dengan brute force</h1>
+    <p class="sub">Mencoba semua urutan kunjungan dari depot ke 4–10 titik tujuan, lalu kembali ke depot. Bandingkan waktu       eksekusi algoritma iteratif (Heap) dan rekursif (swap backtracking).</p>
 
-<section class="panel">
-<div class="row">
-<label>Dataset (Amazon Delivery CSV)<input type="file" id="csv" accept=".csv"></label>
-<button class="alt" id="shuffle">Acak titik</button>
-</div>
-<div id="status">Belum ada CSV, memakai 12 titik contoh sintetis di sekitar Bengaluru. Unggah <code>amazon_delivery.csv</code> untuk memakai data asli.</div>
-</section>
+    <section class="panel">
+      <div class="row">
+      <label>Dataset (Amazon Delivery CSV)<input type="file" id="csv" accept=".csv"></label>
+      <button class="alt" id="shuffle">Acak titik</button>
+    </div>
+    <div id="status">Belum ada CSV, memakai 12 titik contoh sintetis di sekitar Bengaluru. Unggah                               <code>amazon_delivery.csv</code> untuk memakai data asli.</div>
+  </section>
 
-<section class="panel">
-<div class="row">
-<label>Algoritma
-<select id="algo"><option value="both">Keduanya</option><option value="it">Iteratif</option><option value="rc">Rekursif</option></select></label>
-<label>Ukuran input maks (n titik)<input type="number" id="n" min="4" max="10" value="8"></label>
-<label>Mode
-<select id="mode"><option value="range">Benchmark n = 4 sampai maks</option><option value="single">Hanya n = maks</option></select></label>
-<button id="run">Jalankan</button>
-</div>
-<p class="note">n = 10 berarti 3.628.800 permutasi dan bisa makan beberapa detik di HP. Titik dipakai berurutan dari kumpulan yang sama, jadi hasil antar n konsisten.</p>
-</section>
+  <section class="panel">
+    <div class="row">
+      <label>Algoritma
+        <select id="algo">
+        <option value="both">Keduanya</option>
+        <option value="it">Iteratif</option>
+        <option value="rc">Rekursif</option>
+      </select>
+    </label>
+    <label>Ukuran input maks (n titik)<input type="number" id="n" min="4" max="10" value="8"></label>
+    <label>Mode
+      <select id="mode">
+        <option value="range">Benchmark n = 4 sampai maks</option>
+        <option value="single">Hanya n = maks</option>
+      </select>
+    </label>
+    <button id="run">Jalankan</button>
+  </div>
+  <p class="note">n = 10 berarti 3.628.800 permutasi dan bisa makan beberapa detik di HP. Titik dipakai berurutan dari         kumpulan yang sama, jadi hasil antar n konsisten.</p>
+  </section>
 
-<section class="panel">
-<div class="tw"><table id="tbl"><thead><tr><th>n</th><th>Permutasi (n!)</th><th>Iteratif (ms)</th><th>Rekursif (ms)</th><th>Jarak iteratif (km)</th><th>Jarak rekursif (km)</th></tr></thead><tbody></tbody></table></div>
-<p class="note" id="best"></p>
-</section>
+  <section class="panel">
+    <div class="tw">
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th>n</th>
+            <th>Permutasi (n!)</th>
+            <th>Iteratif (ms)</th>
+            <th>Rekursif (ms)</th>
+            <th>Jarak iteratif (km)</th>
+            <th>Jarak rekursif (km)</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note" id="best"></p>
+  </section>
 
-<section class="panel">
-<div class="row" style="justify-content:space-between"><div class="legend"><span><i style="background:var(--it)"></i>Iteratif</span><span><i style="background:var(--rc)"></i>Rekursif</span></div>
-<label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="log"> Skala log (sumbu Y)</label></div>
-<canvas id="cv" role="img" aria-label="Grafik running time iteratif dan rekursif terhadap ukuran input"></canvas>
-</section>
-</main>
-<script>
-(function(){
-var pool=[],depot=null,order=[],res=[];
-var $=function(i){return document.getElementById(i)};
-function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function sample(){var r=rng(7);depot=[12.97,77.59];pool=[];for(var i=0;i<12;i++)pool.push([12.85+r()*.25,77.45+r()*.3]);shuffle()}
-function shuffle(){var r=rng(Math.floor(Math.random()*1e9));order=pool.map(function(_,i){return i});for(var i=order.length-1;i>0;i--){var j=Math.floor(r()*(i+1));var t=order[i];order[i]=order[j];order[j]=t}}
-function hav(a,b){var R=6371,d=Math.PI/180,x=(b[0]-a[0])*d,y=(b[1]-a[1])*d;var h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a[0]*d)*Math.cos(b[0]*d)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h))}
-function matrix(n){var p=[depot];for(var i=0;i<n;i++)p.push(pool[order[i]]);var D=[];for(var i=0;i<=n;i++){D.push([]);for(var j=0;j<=n;j++)D[i].push(hav(p[i],p[j]))}return D}
-function fact(n){var f=1;for(var i=2;i<=n;i++)f*=i;return f}
-function cost(D,a,n){var c=D[0][a[0]];for(var i=0;i<n-1;i++)c+=D[a[i]][a[i+1]];return c+D[a[n-1]][0]}
-// Iteratif: algoritma Heap non-rekursif
-function iter(D,n){var a=[],c=[],i,t;for(i=0;i<n;i++){a.push(i+1);c.push(0)}
-var best=cost(D,a,n),ba=a.slice();i=0;
-while(i<n){if(c[i]<i){if(i%2===0){t=a[0];a[0]=a[i];a[i]=t}else{t=a[c[i]];a[c[i]]=a[i];a[i]=t}
-var v=cost(D,a,n);if(v<best){best=v;ba=a.slice()}c[i]++;i=0}else{c[i]=0;i++}}
-return{d:best,p:ba}}
-// Rekursif: swap backtracking
-function rec(D,n){var a=[],i;for(i=0;i<n;i++)a.push(i+1);var best=Infinity,ba=null;
-function go(k){if(k===n){var v=cost(D,a,n);if(v<best){best=v;ba=a.slice()}return}
-for(var i=k;i<n;i++){var t=a[k];a[k]=a[i];a[i]=t;go(k+1);t=a[k];a[k]=a[i];a[i]=t}}
-go(0);return{d:best,p:ba}}
-function time(fn,D,n){var reps=n<=7?5:1,ts=[],r;for(var k=0;k<reps;k++){var s=performance.now();r=fn(D,n);ts.push(performance.now()-s)}ts.sort(function(a,b){return a-b});return{t:ts[Math.floor(ts.length/2)],r:r}}
-function fmt(x){return x<10?x.toFixed(3):x<1000?x.toFixed(1):x.toFixed(0)}
-function render(){var tb=$("tbl").querySelector("tbody");tb.innerHTML="";
-res.forEach(function(r){var tr=document.createElement("tr");
-tr.innerHTML="<td>"+r.n+"</td><td>"+r.f.toLocaleString("id-ID")+"</td><td class='it'>"+(r.ti==null?"-":fmt(r.ti))+"</td><td class='rc'>"+(r.tr==null?"-":fmt(r.tr))+"</td><td>"+(r.di==null?"-":r.di.toFixed(2))+"</td><td>"+(r.dr==null?"-":r.dr.toFixed(2))+"</td>";tb.appendChild(tr)});
-var l=res[res.length-1];if(l){var p=(l.pi||l.pr);$("best").textContent="Rute terpendek untuk n = "+l.n+": Depot → "+p.map(function(x){return "T"+x}).join(" → ")+" → Depot, total "+(l.di!=null?l.di:l.dr).toFixed(2)+" km."}
-draw()}
-function draw(){var cv=$("cv"),dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;cv.width=w*dpr;cv.height=h*dpr;var g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);
-var cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue("--mut").trim(),line=cs.getPropertyValue("--line").trim(),ci=cs.getPropertyValue("--it").trim(),cr=cs.getPropertyValue("--rc").trim();
-g.clearRect(0,0,w,h);g.font="12px sans-serif";var L=56,R=14,T=12,B=34,lg=$("log").checked;
-if(!res.length){g.fillStyle=ink;g.fillText("Jalankan benchmark untuk melihat grafik.",L,h/2);return}
-var vals=[];res.forEach(function(r){if(r.ti!=null)vals.push(r.ti);if(r.tr!=null)vals.push(r.tr)});
-var mx=Math.max.apply(null,vals),mn=Math.max(Math.min.apply(null,vals),1e-3);
-function Y(v){var f=lg?(Math.log(Math.max(v,1e-3))-Math.log(mn))/((Math.log(mx)-Math.log(mn))||1):v/(mx||1);return h-B-f*(h-B-T)}
-var n0=res[0].n,n1=res[res.length-1].n;function X(n){return res.length===1?L+(w-L-R)/2:L+(n-n0)/(n1-n0)*(w-L-R)}
-for(var k=0;k<=4;k++){var f=k/4,y=h-B-f*(h-B-T),v=lg?Math.exp(Math.log(mn)+f*(Math.log(mx)-Math.log(mn))):f*mx;g.strokeStyle=line;g.beginPath();g.moveTo(L,y);g.lineTo(w-R,y);g.stroke();g.fillStyle=ink;g.textAlign="right";g.fillText(fmt(v),L-6,y+4)}
-g.textAlign="center";res.forEach(function(r){g.fillStyle=ink;g.fillText(r.n,X(r.n),h-B+16)});g.fillText("ukuran input n (titik tujuan)",(L+w-R)/2,h-4);
-function ln(key,col){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=2.5;g.beginPath();var s=false;res.forEach(function(r){if(r[key]==null)return;var x=X(r.n),y=Y(r[key]);if(!s){g.moveTo(x,y);s=true}else g.lineTo(x,y)});g.stroke();res.forEach(function(r){if(r[key]==null)return;g.beginPath();g.arc(X(r.n),Y(r[key]),3.5,0,7);g.fill()})}
-ln("ti",ci);ln("tr",cr);g.lineWidth=1}
-function run(){var n=Math.max(4,Math.min(10,parseInt($("n").value)||8)),a=$("algo").value,m=$("mode").value;$("n").value=n;
-var sizes=[];if(m==="single")sizes=[n];else for(var i=4;i<=n;i++)sizes.push(i);
-res=[];render();var b=$("run");b.disabled=true;var idx=0;
-(function step(){if(idx>=sizes.length){b.disabled=false;return}
-var s=sizes[idx++];setTimeout(function(){var D=matrix(s),o={n:s,f:fact(s)};
-if(a!=="rc"){var x=time(iter,D,s);o.ti=x.t;o.di=x.r.d;o.pi=x.r.p}
-if(a!=="it"){var y=time(rec,D,s);o.tr=y.t;o.dr=y.r.d;o.pr=y.r.p}
-res.push(o);render();step()},30)})()}
-function parseCSV(t){var ls=t.split(/\r?\n/),h=ls[0].split(",").map(function(s){return s.trim()});
-var a=h.indexOf("Drop_Latitude"),b=h.indexOf("Drop_Longitude"),c=h.indexOf("Store_Latitude"),d=h.indexOf("Store_Longitude");
-if(a<0||b<0||c<0||d<0)throw new Error("Kolom Drop_Latitude/Drop_Longitude/Store_Latitude/Store_Longitude tidak ditemukan.");
-var seen={},out=[],st=null,bad=0;
-for(var i=1;i<ls.length&&out.length<500;i++){var p=ls[i].split(",");var la=parseFloat(p[a]),lo=parseFloat(p[b]),sa=parseFloat(p[c]),so=parseFloat(p[d]);
-if(!la||!lo||!sa||!so||isNaN(la)||isNaN(lo)){bad++;continue}
-if(!st)st=[sa,so];var k=la.toFixed(4)+","+lo.toFixed(4);if(seen[k])continue;seen[k]=1;
-if(Math.abs(la-st[0])<1&&Math.abs(lo-st[1])<1)out.push([la,lo])}
-if(out.length<10)throw new Error("Titik valid kurang dari 10.");return{depot:st,pts:out,bad:bad}}
-$("csv").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
-r.onload=function(){try{var d=parseCSV(r.result);depot=d.depot;pool=d.pts;shuffle();res=[];render();
-$("status").textContent="Dataset dimuat: depot dari Store_Latitude/Longitude baris valid pertama, "+pool.length+" titik Drop unik dalam radius 1° dari depot (koordinat 0 dibuang)."}
-catch(err){$("status").textContent="Gagal memuat: "+err.message}};r.readAsText(f)});
-$("shuffle").onclick=function(){shuffle();res=[];render()};
-$("run").onclick=run;$("log").onchange=draw;window.addEventListener("resize",draw);
-sample();render();
-})();
-</script>
+  <section class="panel">
+    <div class="row" style="justify-content:space-between">
+      <div class="legend">
+        <span><i style="background:var(--it)"></i>Iteratif</span><span><i style="background:var(--rc)"></i>Rekursif</span>        </div>
+      <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="log"> Skala log (sumbu Y)           </label>
+      </div>
+      <canvas id="cv" role="img" aria-label="Grafik running time iteratif dan rekursif terhadap ukuran input"></canvas>
+    </section>
+  </main>
+
+  <script>
+  (function(){
+    var pool=[],depot=null,order=[],res=[];
+    var $=function(i){return document.getElementById(i)};
+
+    function rng(s){
+      return function(){
+        s|=0;
+        s=s+0x6D2B79F5|0;
+        var t=Math.imul(s^s>>>15,1|s);
+        t=t+Math.imul(t^t>>>7,61|t)^t;
+        return((t^t>>>14)>>>0)/4294967296;
+      };
+    }
+
+    function sample(){
+      var r=rng(7);
+      depot=[12.97,77.59];
+      pool=[];
+      for(var i=0;i<12;i++)pool.push([12.85+r()*.25,77.45+r()*.3]);
+      shuffle();
+    }
+
+    function shuffle(){
+      var r=rng(Math.floor(Math.random()*1e9));
+      order=pool.map(function(_,i){return i});
+      for(var i=order.length-1;i>0;i--){
+        var j=Math.floor(r()*(i+1));
+        var t=order[i];
+        order[i]=order[j];
+        order[j]=t;
+      }
+    }
+
+    function hav(a,b){
+      var R=6371,d=Math.PI/180,
+        x=(b[0]-a[0])*d,
+        y=(b[1]-a[1])*d;
+      var h=Math.sin(x/2)*Math.sin(x/2)+
+            Math.cos(a[0]*d)*Math.cos(b[0]*d)*Math.sin(y/2)*Math.sin(y/2);
+      return 2*R*Math.asin(Math.sqrt(h));
+    }
+
+    function matrix(n){
+      var p=[depot];
+      for(var i=0;i<n;i++)p.push(pool[order[i]]);
+      var D=[];
+      for(var i=0;i<=n;i++);{
+        D.push([]);
+        for(var j=0;j<=n;j++)D[i].push(hav(p[i],p[j]));
+      }
+      return D;
+    }
+
+    function fact(n){
+      var f=1;
+      for(var i=2;i<=n;i++)f*=i;
+      return f
+    }
+
+    function cost(D,a,n){
+      var c=D[0][a[0]];
+      for(var i=0;i<n-1;i++)c+=D[a[i]][a[i+1]];
+      return c+D[a[n-1]][0];
+    }
+
+    function iter(D, n) {
+      var a = [], c = [], i, t;
+      for (i = 0; i < n; i++) {
+        a.push(i + 1);
+        c.push(0);
+      }
+      var best = cost(D, a, n), ba = a.slice();
+      i = 0;
+      while (i < n) {
+        if (c[i] < i) {
+          if (i % 2 === 0) {
+            t = a[0]; a[0] = a[i]; a[i] = t;
+          } else {
+            t = a[c[i]]; a[c[i]] = a[i]; a[i] = t;
+          }
+          var v = cost(D, a, n);
+          if (v < best) { best = v; ba = a.slice(); }
+          c[i]++;
+          i = 0;
+        } else {
+          c[i] = 0;
+          i++;
+        }
+      }
+      return { d: best, p: ba };
+    }
+
+    function rec(D, n) {
+      var a = [], i;
+      for (i = 0; i < n; i++) a.push(i + 1);
+      var best = Infinity, ba = null;
+
+      function go(k) {
+        if (k === n) {
+          var v = cost(D, a, n);
+          if (v < best) { best = v; ba = a.slice(); }
+          return;
+        }
+        for (var i = k; i < n; i++) {
+          var t = a[k]; a[k] = a[i]; a[i] = t;
+          go(k + 1);
+          t = a[k]; a[k] = a[i]; a[i] = t;
+        }
+      }
+
+      go(0);
+      return { d: best, p: ba };
+    }
+
+    function time(fn, D, n) {
+      var reps = n <= 7 ? 5 : 1, ts = [], r;
+      for (var k = 0; k < reps; k++) {
+        var s = performance.now();
+        r = fn(D, n);
+        ts.push(performance.now() - s);
+      }
+      ts.sort(function (a, b) { return a - b; });
+      return { t: ts[Math.floor(ts.length / 2)], r: r };
+    }
+
+    function fmt(x) {
+      return x < 10 ? x.toFixed(3) : x < 1000 ? x.toFixed(1) : x.toFixed(0);
+    }
+
+    function render() {
+      var tb = $("tbl").querySelector("tbody");
+      tb.innerHTML = "";
+      res.forEach(function (r) {
+        var tr = document.createElement("tr");
+        tr.innerHTML =
+          "<td>" + r.n + "</td>" +
+          "<td>" + r.f.toLocaleString("id-ID") + "</td>" +
+          "<td class='it'>" + (r.ti == null ? "-" : fmt(r.ti)) + "</td>" +
+          "<td class='rc'>" + (r.tr == null ? "-" : fmt(r.tr)) + "</td>" +
+          "<td>" + (r.di == null ? "-" : r.di.toFixed(2)) + "</td>" +
+          "<td>" + (r.dr == null ? "-" : r.dr.toFixed(2)) + "</td>";
+        tb.appendChild(tr);
+      });
+      var l = res[res.length - 1];
+      if (l) {
+        var p = (l.pi || l.pr);
+        $("best").textContent =
+          "Rute terpendek untuk n = " + l.n + ": Depot → " +
+          p.map(function (x) { return "T" + x; }).join(" → ") +
+          " → Depot, total " + (l.di != null ? l.di : l.dr).toFixed(2) + " km.";
+      }
+      draw();
+    }
+
+    function draw() {
+      var cv = $("cv"),
+          dpr = window.devicePixelRatio || 1,
+          w = cv.clientWidth,
+          h = cv.clientHeight;
+      cv.width = w * dpr;
+      cv.height = h * dpr;
+      var g = cv.getContext("2d");
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      var cs = getComputedStyle(document.documentElement),
+          ink = cs.getPropertyValue("--mut").trim(),
+          line = cs.getPropertyValue("--line").trim(),
+          ci = cs.getPropertyValue("--it").trim(),
+          cr = cs.getPropertyValue("--rc").trim();
+      g.clearRect(0, 0, w, h);
+      g.font = "12px sans-serif";
+      var L = 56, R = 14, T = 12, B = 34, lg = $("log").checked;
+
+      if (!res.length) {
+        g.fillStyle = ink;
+        g.fillText("Jalankan benchmark untuk melihat grafik.", L, h / 2);
+        return;
+      }
+
+      var vals = [];
+      res.forEach(function (r) {
+        if (r.ti != null) vals.push(r.ti);
+        if (r.tr != null) vals.push(r.tr);
+      });
+      var mx = Math.max.apply(null, vals),
+          mn = Math.max(Math.min.apply(null, vals), 1e-3);
+
+      function Y(v) {
+        var f = lg
+          ? (Math.log(Math.max(v, 1e-3)) - Math.log(mn)) / ((Math.log(mx) - Math.log(mn)) || 1)
+          : v / (mx || 1);
+        return h - B - f * (h - B - T);
+      }
+
+      var n0=res[0].n,n1=res[res.length-1].n;
+
+      function X(n){
+        return res.length===1?L+(w-L-R)/2:L+(n-n0)/(n1-n0)*(w-L-R)
+      }
+
+      for (var k = 0; k <= 4; k++) {
+        var f = k / 4,
+            y = h - B - f * (h - B - T),
+            v = lg ? Math.exp(Math.log(mn) + f * (Math.log(mx) - Math.log(mn))) : f * mx;
+        g.strokeStyle = line;
+        g.beginPath();
+        g.moveTo(L, y);
+        g.lineTo(w - R, y);
+        g.stroke();
+        g.fillStyle = ink;
+        g.textAlign = "right";
+        g.fillText(fmt(v), L - 6, y + 4);
+      }
+
+      g.textAlign = "center";
+      res.forEach(function (r) {
+        g.fillStyle = ink;
+        g.fillText(r.n, X(r.n), h - B + 16);
+      });
+      g.fillText("ukuran input n (titik tujuan)", (L + w - R) / 2, h - 4);
+
+      function ln(key, col) {
+        g.strokeStyle = col;
+        g.fillStyle = col;
+        g.lineWidth = 2.5;
+        g.beginPath();
+        var s = false;
+        res.forEach(function (r) {
+          if (r[key] == null) return;
+          var x = X(r.n), y = Y(r[key]);
+          if (!s) { g.moveTo(x, y); s = true; }
+          else g.lineTo(x, y);
+        });
+        g.stroke();
+        res.forEach(function (r) {
+          if (r[key] == null) return;
+          g.beginPath();
+          g.arc(X(r.n), Y(r[key]), 3.5, 0, 7);
+          g.fill();
+        });
+      }
+
+      ln("ti", ci);
+      ln("tr", cr);
+      g.lineWidth = 1;
+    }
+
+    function run() {
+      var n = Math.max(4, Math.min(10, parseInt($("n").value) || 8)),
+          a = $("algo").value,
+          m = $("mode").value;
+      $("n").value = n;
+
+      var sizes = [];
+      if (m === "single") sizes = [n];
+      else for (var i = 4; i <= n; i++) sizes.push(i);
+
+      res = [];
+      render();
+      var b = $("run");
+      b.disabled = true;
+      var idx = 0;
+
+      (function step() {
+        if (idx >= sizes.length) { b.disabled = false; return; }
+        var s = sizes[idx++];
+        setTimeout(function () {
+          var D = matrix(s), o = { n: s, f: fact(s) };
+          if (a !== "rc") {
+            var x = time(iter, D, s);
+            o.ti = x.t; o.di = x.r.d; o.pi = x.r.p;
+          }
+          if (a !== "it") {
+            var y = time(rec, D, s);
+            o.tr = y.t; o.dr = y.r.d; o.pr = y.r.p;
+          }
+          res.push(o);
+          render();
+          step();
+        }, 30);
+      })();
+    }
+
+    function parseCSV(t) {
+      var ls = t.split(/\r?\n/),
+          h = ls[0].split(",").map(function (s) { return s.trim(); });
+      var a = h.indexOf("Drop_Latitude"),
+          b = h.indexOf("Drop_Longitude"),
+          c = h.indexOf("Store_Latitude"),
+          d = h.indexOf("Store_Longitude");
+      if (a < 0 || b < 0 || c < 0 || d < 0)
+        throw new Error("Kolom Drop_Latitude/Drop_Longitude/Store_Latitude/Store_Longitude tidak ditemukan.");
+
+      var seen = {}, out = [], st = null, bad = 0;
+      for (var i = 1; i < ls.length && out.length < 500; i++) {
+        var p = ls[i].split(",");
+        var la = parseFloat(p[a]), lo = parseFloat(p[b]),
+            sa = parseFloat(p[c]), so = parseFloat(p[d]);
+        if (!la || !lo || !sa || !so || isNaN(la) || isNaN(lo)) { bad++; continue; }
+        if (!st) st = [sa, so];
+        var k = la.toFixed(4) + "," + lo.toFixed(4);
+        if (seen[k]) continue;
+        seen[k] = 1;
+        if (Math.abs(la - st[0]) < 1 && Math.abs(lo - st[1]) < 1) out.push([la, lo]);
+      }
+      if (out.length < 10) throw new Error("Titik valid kurang dari 10.");
+      return { depot: st, pts: out, bad: bad };
+    }
+
+    $("csv").addEventListener("change", function (e) {
+      var f = e.target.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        try {
+          var d = parseCSV(r.result);
+          depot = d.depot;
+          pool = d.pts;
+          shuffle();
+          res = [];
+          render();
+          $("status").textContent =
+            "Dataset dimuat: depot dari Store_Latitude/Longitude baris valid pertama, " +
+            pool.length + " titik Drop unik dalam radius 1° dari depot (koordinat 0 dibuang).";
+        } catch (err) {
+          $("status").textContent = "Gagal memuat: " + err.message;
+        }
+      };
+      r.readAsText(f);
+    });
+
+    $("shuffle").onclick=function(){shuffle();res=[];render()};
+    $("run").onclick=run;
+    $("log").onchange=draw;
+    window.addEventListener("resize",draw);
+
+    sample();
+    render();
+  })();
+  </script>
 </body>
 </html>
