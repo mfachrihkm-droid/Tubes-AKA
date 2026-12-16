@@ -1,25 +1,96 @@
-:root{--bg:#f3f5f2;--surf:#fff;--ink:#14231c;--mut:#5b6b63;--line:#d3dbd5;--it:#0a7d5a;--rc:#c2410c;--acc:#14231c;--accink:#fff;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1713;--surf:#17211b;--ink:#e6efe9;--mut:#9aaba1;--line:#2b3a31;--it:#3ddc9d;--rc:#ff9a5c;--acc:#e6efe9;--accink:#0f1713}}
-:root[data-theme="dark"]{--bg:#0f1713;--surf:#17211b;--ink:#e6efe9;--mut:#9aaba1;--line:#2b3a31;--it:#3ddc9d;--rc:#ff9a5c;--acc:#e6efe9;--accink:#0f1713}
-*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
-main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
-h1{font:600 28px/1.2 "IBM Plex Sans",system-ui,sans-serif;margin:0 0 4px}
-p.sub{color:var(--mut);margin:0 0 20px;max-width:70ch}
-.panel{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
-.row{display:flex;flex-wrap:wrap;gap:14px;align-items:end}
-label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
-select,input[type=number],input[type=file]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
-input[type=number]{width:90px}
-button{font:600 14px inherit;font-family:inherit;background:var(--acc);color:var(--accink);border:0;border-radius:6px;padding:9px 16px;cursor:pointer}
+:root{
+  --bg:#f3f5f2;
+  --surf:#fff;
+  --ink:#14231c;
+  --mut:#5b6b63;
+  --line:#d3dbd5;
+  --it:#0a7d5a;
+  --rc:#c2410c;
+  --acc:#14231c;
+  --accink:#fff;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1713;
+    --surf:#17211b;
+    --ink:#e6efe9;
+    --mut:#9aaba1;
+    --line:#2b3a31;
+    --it:#3ddc9d;
+    --rc:#ff9a5c;
+    --acc:#e6efe9;
+    --accink:#0f1713;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1713;
+  --surf:#17211b;
+  --ink:#e6efe9;
+  --mut:#9aaba1;
+  --line:#2b3a31;
+  --it:#3ddc9d;
+  --rc:#ff9a5c;
+  --acc:#e6efe9;
+  --accink:#0f1713;
+}
+
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif;
+}
+
+main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font: 600 28px/1.2 "IBM Plex Sans", system-ui, sans-serif; margin: 0 0 4px; }
+p.sub { color: var(--mut); margin: 0 0 20px; max-width: 70ch; }
+.panel {
+  background: var(--surf);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.row { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; }
+
+label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--mut); }
+select, input[type=number], input[type=file] {
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 7px 9px;
+}
+input[type=number] { width: 90px; }
+button {
+  font: 600 14px inherit;
+  font-family: inherit;
+  background: var(--acc);
+  color: var(--accink);
+  border: 0;
+  border-radius: 6px;
+  padding: 9px 16px;
+  cursor: pointer;
+}
+
 button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
 button:disabled{opacity:.5;cursor:wait}
 :focus-visible{outline:2px solid var(--it);outline-offset:2px}
-.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px;font-variant-numeric:tabular-nums}
-th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
 th{font-weight:600;font-size:13px;color:var(--mut)}
-.it{color:var(--it);font-weight:600}.rc{color:var(--rc);font-weight:600}
+.it{color:var(--it);font-weight:600}
+.rc{color:var(--rc);font-weight:600}
 canvas{width:100%;height:340px;display:block}
 .note{font-size:13px;color:var(--mut);margin:8px 0 0}
 #status{font-size:13px;color:var(--mut);margin-top:10px}
